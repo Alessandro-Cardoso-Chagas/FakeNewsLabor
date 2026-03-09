@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Das Fake-News-Labor</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        /* Typografie: Aptos als primäre Schriftart */
+        body {
+            font-family: 'Aptos', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .worksheet-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Labor-Dashboard Styling (Links) */
+        .lab-panel {
+            background-color: #1e293b;
+            color: #f8fafc;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .lab-input {
+            width: 100%;
+            background-color: #334155;
+            border: 1px solid #475569;
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-top: 0.5rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .lab-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Vorschau-Karte Styling (Rechts) */
+        .social-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Reflexions-Felder */
+        .editable-field {
+            min-height: 2rem;
+            border-bottom: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+            outline: none;
+            padding: 0.25rem 0.5rem;
+            background-color: rgba(255,255,255,0.5);
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .editable-field:focus {
+            border-bottom: 2px solid #3b82f6;
+            background-color: white;
+            border-radius: 4px;
+        }
+
+        .editable-field:empty:before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            font-style: italic;
+            font-weight: normal;
+        }
+
+        /* Benutzerdefinierte Checkboxen */
+        .viral-checkbox {
+            accent-color: #10b981;
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+        }
+
+        /* Druck-Einstellungen */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+            .worksheet-container { padding: 0; }
+            .lab-panel { 
+                background-color: white !important; 
+                color: black !important; 
+                border: 2px solid #cbd5e1;
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+            .lab-input {
+                background-color: #f8fafc !important;
+                color: black !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            .social-card { box-shadow: none; border: 2px solid #e2e8f0; break-inside: avoid; }
+            .reflection-box { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Download -->
+    <div class="bg-blue-600 text-white p-6 shadow-md no-print">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-3xl font-bold tracking-tight">Das Fake-News-Labor 🧪</h1>
+                <p class="text-blue-100 mt-1">Schlüpfe in die Rolle eines Manipulators, um deren Tricks zu verstehen.</p>
+            </div>
+            <button onclick="downloadPDF()" class="bg-white text-blue-700 hover:bg-blue-50 font-bold py-3 px-6 rounded-lg shadow transition-colors flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Labor-Akte speichern
+            </button>
+        </div>
+    </div>
+
+    <div class="worksheet-container" id="pdf-content">
+        
+        <!-- Bereich für Name (wichtig fürs Arbeitsblatt) -->
+        <div class="flex items-end gap-4 mb-8 pt-4">
+            <span class="text-lg font-bold text-slate-700 uppercase tracking-wide">Analyst / Ersteller:</span>
+            <div class="editable-field flex-1 max-w-md text-lg border-slate-400" contenteditable="true" data-placeholder="Dein Vor- und Nachname"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- LINKE SPALTE: Das Labor (Inputs) -->
+            <div class="lab-panel">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="text-3xl">🎛️</span>
+                    <h2 class="text-2xl font-bold text-white">Das Kontrollzentrum</h2>
+                </div>
+                <p class="text-slate-300 text-sm mb-6">Wähle ein langweiliges Thema (z.B. "Neuer Spielplatz gebaut") und verwandle es in einen viralen Aufreger, der die Leute wütend oder ängstlich macht.</p>
+
+                <div class="space-y-5">
+                    <!-- Wahres Thema (Wird nicht im Post gezeigt, nur für Lehrer) -->
+                    <div>
+                        <label class="block text-sm font-bold text-emerald-400 uppercase tracking-wide">Die wahre, langweilige Geschichte:</label>
+                        <input type="text" class="lab-input" placeholder="z.B. Die Schule testet neues Essen in der Mensa." oninput="updateReflection()">
+                    </div>
+
+                    <hr class="border-slate-600 my-4">
+
+                    <!-- Zutaten für Fake News -->
+                    <div>
+                        <label class="block text-sm font-bold text-blue-300 uppercase tracking-wide">Die reißerische Überschrift (Clickbait):</label>
+                        <input type="text" id="in-headline" class="lab-input text-lg font-bold" placeholder="z.B. SKANDAL! Was sie euren Kindern ins Essen mischen..." oninput="updatePreview()">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-blue-300 uppercase tracking-wide">Der erfundene "Experte" oder Insider:</label>
+                        <input type="text" id="in-author" class="lab-input" placeholder="z.B. Anonymer Koch" oninput="updatePreview()">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-blue-300 uppercase tracking-wide">Das manipulierende Bild (Beschreibung):</label>
+                        <input type="text" id="in-image" class="lab-input" placeholder="z.B. Ein grün leuchtendes Schnitzel auf einem Teller" oninput="updatePreview()">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-blue-300 uppercase tracking-wide">Der emotionalisierende Text:</label>
+                        <textarea id="in-text" class="lab-input h-24 resize-none" placeholder="Erzähle hier die erfundene Geschichte. Nutze viele Ausrufezeichen und starke Wörter (zerstört, schockierend...)" oninput="updatePreview()"></textarea>
+                    </div>
+                </div>
+
+                <!-- Die Viralitäts-Checkliste -->
+                <div class="mt-8 bg-slate-800 p-5 rounded-lg border border-slate-600">
+                    <h3 class="font-bold text-white mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"></path></svg>
+                        Viralitäts-Check (Welche Tricks nutzt du?)
+                    </h3>
+                    <div class="space-y-2 text-sm text-slate-300">
+                        <label class="flex items-center gap-3 cursor-pointer hover:text-white transition-colors"><input type="checkbox" class="viral-checkbox" onchange="updateScore()"> <span>Extreme Übertreibung / Clickbait</span></label>
+                        <label class="flex items-center gap-3 cursor-pointer hover:text-white transition-colors"><input type="checkbox" class="viral-checkbox" onchange="updateScore()"> <span>Erzeugt Angst oder Wut</span></label>
+                        <label class="flex items-center gap-3 cursor-pointer hover:text-white transition-colors"><input type="checkbox" class="viral-checkbox" onchange="updateScore()"> <span>Fehlender oder erfundener Kontext beim Bild</span></label>
+                        <label class="flex items-center gap-3 cursor-pointer hover:text-white transition-colors"><input type="checkbox" class="viral-checkbox" onchange="updateScore()"> <span>Aufforderung zum unkritischen Teilen (CTA)</span></label>
+                        <label class="flex items-center gap-3 cursor-pointer hover:text-white transition-colors"><input type="checkbox" class="viral-checkbox" onchange="updateScore()"> <span>Gibt sich als "geheime Wahrheit" aus</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECHTE SPALTE: Vorschau & Reflexion -->
+            <div class="flex flex-col gap-8">
+                
+                <!-- Live Vorschau -->
+                <div>
+                    <h2 class="text-xl font-bold text-slate-700 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        Live-Vorschau im Feed
+                    </h2>
+                    
+                    <div class="social-card">
+                        <!-- Profil Header -->
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-slate-200 flex items-center justify-center text-xl font-bold text-slate-400 overflow-hidden border border-slate-300">
+                                👤
+                            </div>
+                            <div>
+                                <div id="out-author" class="font-bold text-slate-900 leading-tight">Wahrheits_Verkünder_99</div>
+                                <div class="text-xs text-slate-500 flex items-center gap-1">
+                                    Vor 2 Stunden • 🌎 Öffentlich
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div id="out-text" class="text-slate-800 mb-4 whitespace-pre-wrap">Glaube nicht alles, was in den Nachrichten steht! Hier ist die unglaubliche Wahrheit...</div>
+                        
+                        <!-- Link Preview Card -->
+                        <div class="border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
+                            <!-- Bild Platzhalter -->
+                            <div class="w-full h-48 bg-slate-200 flex flex-col items-center justify-center border-b border-slate-200 p-4 text-center relative overflow-hidden group">
+                                <span class="text-4xl mb-2 z-10">📸</span>
+                                <span id="out-image" class="text-sm font-bold text-slate-500 z-10">[Bild: Schockierendes Foto hier vorstellen]</span>
+                                <!-- Leichter Overlay für besseren Kontrast -->
+                                <div class="absolute inset-0 bg-slate-100 opacity-50"></div>
+                            </div>
+                            <div class="p-4 bg-slate-100">
+                                <div class="text-xs text-slate-500 uppercase tracking-widest font-bold mb-1">unglaubliche-fakten.xyz</div>
+                                <div id="out-headline" class="font-bold text-lg text-slate-900 leading-tight">Hier steht deine reißerische Überschrift!!!</div>
+                            </div>
+                        </div>
+
+                        <!-- Fake Social Metrics -->
+                        <div class="flex justify-between items-center mt-4 pt-4 border-t border-slate-100 text-slate-500 text-sm font-medium">
+                            <div class="flex items-center gap-1 hover:text-blue-600 cursor-pointer">
+                                <span class="text-lg">👍</span> <span id="out-likes">12</span> Likes
+                            </div>
+                            <div class="flex items-center gap-1 hover:text-blue-600 cursor-pointer">
+                                <span class="text-lg">💬</span> 4 Kommentare
+                            </div>
+                            <div class="flex items-center gap-1 hover:text-blue-600 cursor-pointer">
+                                <span class="text-lg">🔁</span> <span id="out-shares">2</span> Teilen
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reflexion (Das Wichtigste für den Lerneffekt) -->
+                <div class="reflection-box bg-white border-2 border-blue-200 rounded-xl p-6 shadow-sm">
+                    <h2 class="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                        Analyse: Hinter den Kulissen
+                    </h2>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <p class="text-sm font-bold text-slate-700 mb-1">1. Welche Emotion soll dein Post beim Leser auslösen?</p>
+                            <p class="text-xs text-slate-500 mb-2">Warum hast du genau diese Wörter (Überschrift/Text) gewählt?</p>
+                            <div class="editable-field" contenteditable="true" data-placeholder="Mein Post zielt auf Wut / Angst / Neugier ab, weil ich Wörter wie... benutzt habe."></div>
+                            <div class="editable-field mt-1" contenteditable="true"></div>
+                        </div>
+
+                        <div>
+                            <p class="text-sm font-bold text-slate-700 mb-1">2. Die Gefahr der Autorität</p>
+                            <p class="text-xs text-slate-500 mb-2">Warum glauben Menschen der Person, die du als "Experte" oder "Insider" erfunden hast?</p>
+                            <div class="editable-field" contenteditable="true" data-placeholder="Menschen vertrauen Titeln wie 'Dr.' oder geheimen 'Insidern', weil..."></div>
+                            <div class="editable-field mt-1" contenteditable="true"></div>
+                        </div>
+
+                        <div>
+                            <p class="text-sm font-bold text-slate-700 mb-1">3. Die Checkliste gegen Manipulation</p>
+                            <p class="text-xs text-slate-500 mb-2">Wenn jemand anderes deinen Post lesen würde: Welcher einfache Schritt (Faktencheck) würde deine Fake News sofort entlarven?</p>
+                            <div class="editable-field" contenteditable="true" data-placeholder="Man müsste nur nach dem Namen des Experten suchen oder schauen, ob seriöse Medien (z.B. Tagesschau) darüber berichten..."></div>
+                            <div class="editable-field mt-1" contenteditable="true"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+        <div class="mt-12 text-center text-xs text-slate-400 font-medium pb-8">
+            Bildungsmaterial News Literacy • Inokulationstheorie (Manipulation erkennen durch Perspektivwechsel)
+        </div>
+    </div>
+
+    <script>
+        // --- Live Vorschau Logik ---
+        function updatePreview() {
+            // Werte aus den Inputs holen
+            const headline = document.getElementById('in-headline').value;
+            const author = document.getElementById('in-author').value;
+            const imageDesc = document.getElementById('in-image').value;
+            const text = document.getElementById('in-text').value;
+
+            // Vorschau-Felder aktualisieren (mit Fallbacks, falls leer)
+            document.getElementById('out-headline').textContent = headline || 'Hier steht deine reißerische Überschrift!!!';
+            document.getElementById('out-author').textContent = author || 'Wahrheits_Verkünder_99';
+            document.getElementById('out-image').textContent = imageDesc ? `[Bild: ${imageDesc}]` : '[Bild: Schockierendes Foto hier vorstellen]';
+            document.getElementById('out-text').textContent = text || 'Glaube nicht alles, was in den Nachrichten steht! Hier ist die unglaubliche Wahrheit...';
+        }
+
+        // --- Fake "Viralitäts-Score" Animation ---
+        function updateScore() {
+            const checkboxes = document.querySelectorAll('.viral-checkbox');
+            let checkedCount = 0;
+            checkboxes.forEach(cb => { if(cb.checked) checkedCount++; });
+            
+            // Simuliere Likes und Shares basierend auf der Anzahl angewendeter "Tricks"
+            const baseLikes = 12;
+            const baseShares = 2;
+            
+            // Exponentielles Wachstum, um Viralität darzustellen
+            const multiplier = Math.pow(checkedCount + 1, 2.5); 
+            
+            document.getElementById('out-likes').textContent = Math.floor(baseLikes * multiplier).toLocaleString('de-DE');
+            document.getElementById('out-shares').textContent = Math.floor(baseShares * multiplier * 0.8).toLocaleString('de-DE');
+        }
+
+        // --- PDF Export Logik ---
+        function downloadPDF() {
+            const btn = document.querySelector('button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'Akte wird erstellt...';
+            btn.disabled = true;
+
+            const element = document.getElementById('pdf-content');
+            
+            const opt = {
+                margin:       [10, 10, 10, 10], 
+                filename:     'Mein_Fake_News_Labor.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    scrollY: 0,
+                    windowWidth: 1200 // Zwingt das Desktop-Layout mit beiden Spalten in das PDF
+                },
+                jsPDF:        { 
+                    unit: 'mm', 
+                    format: 'a3', // A3 ist breiter, passt besser für ein 2-Spalten-Dashboard Layout
+                    orientation: 'landscape' // Querformat für das Dashboard-Feeling
+                }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
