@@ -152,7 +152,8 @@
                     <!-- Wahres Thema (Wird nicht im Post gezeigt, nur für Lehrer) -->
                     <div>
                         <label class="block text-sm font-bold text-emerald-400 uppercase tracking-wide">Die wahre, langweilige Geschichte:</label>
-                        <input type="text" class="lab-input" placeholder="z.B. Die Schule testet neues Essen in der Mensa." oninput="updateReflection()">
+                        <!-- Fehlerbehebung: oninput="updateReflection()" entfernt, da die Funktion nicht existierte und Fehler verursachte -->
+                        <input type="text" class="lab-input" placeholder="z.B. Die Schule testet neues Essen in der Mensa.">
                     </div>
 
                     <hr class="border-slate-600 my-4">
@@ -164,8 +165,9 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold text-blue-300 uppercase tracking-wide">Der erfundene "Experte" oder Insider:</label>
-                        <input type="text" id="in-author" class="lab-input" placeholder="z.B. Anonymer Koch" oninput="updatePreview()">
+                        <!-- Anpassung: Nur Vornamen verlangt -->
+                        <label class="block text-sm font-bold text-blue-300 uppercase tracking-wide">Der erfundene Accountname / Zeuge:</label>
+                        <input type="text" id="in-author" class="lab-input" placeholder="z.B. Max / Lisa" oninput="updatePreview()">
                     </div>
 
                     <div>
@@ -268,16 +270,17 @@
                         </div>
 
                         <div>
-                            <p class="text-sm font-bold text-slate-700 mb-1">2. Die Gefahr der Autorität</p>
-                            <p class="text-xs text-slate-500 mb-2">Warum glauben Menschen der Person, die du als "Experte" oder "Insider" erfunden hast?</p>
-                            <div class="editable-field" contenteditable="true" data-placeholder="Menschen vertrauen Titeln wie 'Dr.' oder geheimen 'Insidern', weil..."></div>
+                            <!-- Anpassung: Auf Vornamen und scheinbare Normalität fokussiert -->
+                            <p class="text-sm font-bold text-slate-700 mb-1">2. Die Gefahr des "normalen" Absenders</p>
+                            <p class="text-xs text-slate-500 mb-2">Warum vertrauen Menschen oft wildfremden Personen im Netz, nur weil sie einen echten Vornamen haben?</p>
+                            <div class="editable-field" contenteditable="true" data-placeholder="Menschen vertrauen scheinbar normalen Usern oft schneller als den echten Nachrichten, weil..."></div>
                             <div class="editable-field mt-1" contenteditable="true"></div>
                         </div>
 
                         <div>
                             <p class="text-sm font-bold text-slate-700 mb-1">3. Die Checkliste gegen Manipulation</p>
                             <p class="text-xs text-slate-500 mb-2">Wenn jemand anderes deinen Post lesen würde: Welcher einfache Schritt (Faktencheck) würde deine Fake News sofort entlarven?</p>
-                            <div class="editable-field" contenteditable="true" data-placeholder="Man müsste nur nach dem Namen des Experten suchen oder schauen, ob seriöse Medien (z.B. Tagesschau) darüber berichten..."></div>
+                            <div class="editable-field" contenteditable="true" data-placeholder="Man müsste nur nach dem Absender suchen oder schauen, ob seriöse Medien (z.B. Tagesschau) darüber berichten..."></div>
                             <div class="editable-field mt-1" contenteditable="true"></div>
                         </div>
                     </div>
@@ -351,7 +354,12 @@
                 }
             };
 
+            // Fehlerbehandlung für den Fall, dass der PDF Download Probleme bereitet
             html2pdf().set(opt).from(element).save().then(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }).catch((err) => {
+                console.error("PDF Export fehlgeschlagen:", err);
                 btn.innerHTML = originalText;
                 btn.disabled = false;
             });
