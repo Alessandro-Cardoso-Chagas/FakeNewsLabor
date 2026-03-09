@@ -6,8 +6,6 @@
     <title>Das Fake-News-Labor</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- html2pdf.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
     <style>
         /* Typografie: Aptos als primäre Schriftart */
@@ -124,8 +122,9 @@
                 <p class="text-blue-100 mt-1">Schlüpfe in die Rolle eines Manipulators, um deren Tricks zu verstehen.</p>
             </div>
             <button onclick="downloadPDF()" class="bg-white text-blue-700 hover:bg-blue-50 font-bold py-3 px-6 rounded-lg shadow transition-colors flex items-center">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                Labor-Akte speichern
+                <!-- Drucker Icon anstelle des Download Icons -->
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                Akte drucken / als PDF speichern
             </button>
         </div>
     </div>
@@ -329,40 +328,10 @@
 
         // --- PDF Export Logik ---
         function downloadPDF() {
-            const btn = document.querySelector('button');
-            const originalText = btn.innerHTML;
-            btn.innerHTML = 'Akte wird erstellt...';
-            btn.disabled = true;
-
-            const element = document.getElementById('pdf-content');
-            
-            const opt = {
-                margin:       [10, 10, 10, 10], 
-                filename:     'Mein_Fake_News_Labor.pdf',
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { 
-                    scale: 2,
-                    useCORS: true,
-                    logging: false,
-                    scrollY: 0,
-                    windowWidth: 1200 // Zwingt das Desktop-Layout mit beiden Spalten in das PDF
-                },
-                jsPDF:        { 
-                    unit: 'mm', 
-                    format: 'a3', // A3 ist breiter, passt besser für ein 2-Spalten-Dashboard Layout
-                    orientation: 'landscape' // Querformat für das Dashboard-Feeling
-                }
-            };
-
-            // Fehlerbehandlung für den Fall, dass der PDF Download Probleme bereitet
-            html2pdf().set(opt).from(element).save().then(() => {
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            }).catch((err) => {
-                console.error("PDF Export fehlgeschlagen:", err);
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            });
+            // Da direkte Dateidownloads im Vorschau-Canvas durch Sicherheitseinstellungen (Iframes) 
+            // blockiert werden, nutzen wir den zuverlässigen systemeigenen Druckdialog. 
+            // Der Nutzer wählt dort im Menü einfach "Als PDF speichern" aus.
+            window.print();
         }
     </script>
 </body>
